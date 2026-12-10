@@ -40,7 +40,7 @@ async function captureTrace(url) {
   }
 }
 
-const url = process.argv[2]; 
+const url = process.argv[2];
 await captureTrace(url);
 
 process.exit(); // Whatever.
