@@ -6,13 +6,14 @@ There's not a great way to get these otherwise. You can check `chrome://histogra
 
 Instead, this is basically a standalone version of [HTTP Archive's Blink features](https://har.fyi/reference/tables/pages/#features).
 
-Launches a fresh Chrome instance, tracing whatever you do in that browser. On exiting, the `FeatureFirstUsed` trace events are extracted and mapped them back to feature names.
+Launches a fresh Chromium instance, tracing whatever you do in that browser. On exiting, the `FeatureFirstUsed` trace events are extracted and mapped back to feature names.
 
 ## Run
 
 Clone the repo and enter the directory
 
 - `npm install`
+- `npx playwright install chromium --no-shell`
 - `npm run start -- https://example.com` (url optional)
 - Browser will open, tracing starts immediately (optionally wait for navigation to provided url).
 - Do whatever you want in the browser, navigate, open DevTools and mess around, etc.
