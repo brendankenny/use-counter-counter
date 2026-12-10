@@ -1,34 +1,34 @@
 import {once} from 'node:events';
 
-import puppeteer from 'puppeteer';
+import {chromium} from 'playwright';
 import {getFeaturesFromTrace} from './parse-trace.js';
 
 async function captureTrace(url) {
-  const browser = await puppeteer.launch({
-    // channel: 'chrome-canary',
-    waitForInitialPage: true,
-    headless: false,
-  });
-  const page = (await browser.pages())[0];
+  const browser = await chromium.launch({headless: false});
+  let encodedTrace;
+  try {
+    const page = await browser.newPage({viewport: {width: 800, height: 600}});
 
-  await page.tracing.start({
-    screenshots: false,
-    categories: [
-      // Exclude everything except blink.feature_usage.
-      '-*',
-      'disabled-by-default-blink.feature_usage'
-    ]
-  });
+    await browser.startTracing(page, {
+      screenshots: false,
+      categories: [
+        // Exclude everything except blink.feature_usage.
+        '-*',
+        'disabled-by-default-blink.feature_usage',
+      ],
+    });
 
-  if (url) {
-    await page.goto(url);
+    if (url) {
+      await page.goto(url);
+    }
+
+    console.log('When finished, hit enter to stop tracing and close the browser...');
+    await once(process.stdin, 'data');
+
+    encodedTrace = await browser.stopTracing();
+  } finally {
+    await browser.close();
   }
-
-  console.log('When finished, hit enter to stop tracing and close the browser...');
-  await once(process.stdin, 'data');
-
-  const encodedTrace = await page.tracing.stop();
-  await browser.close();
 
   const features = getFeaturesFromTrace(encodedTrace);
   if (!features.length) {

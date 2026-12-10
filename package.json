@@ -19,6 +19,6 @@
   },
   "homepage": "https://github.com/brendankenny/use-counter-counter#readme",
   "dependencies": {
-    "puppeteer": "^24.3.0"
+    "playwright": "^1.65.2"
   }
 }
