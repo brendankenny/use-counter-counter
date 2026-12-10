@@ -1,9 +1,7 @@
-import {once} from 'node:events';
-
 import {chromium} from 'playwright';
 import {getFeaturesFromTrace} from './parse-trace.js';
 
-async function captureTrace(url) {
+export async function captureFromTrace(url, waitForStop) {
   let encodedTrace;
   {
     await using browser = await chromium.launch({headless: false});
@@ -22,25 +20,10 @@ async function captureTrace(url) {
       await page.goto(url);
     }
 
-    console.log('When finished, hit enter to stop tracing and close the browser...');
-    await once(process.stdin, 'data');
+    await waitForStop();
 
     encodedTrace = await browser.stopTracing();
   }
 
-  const features = getFeaturesFromTrace(encodedTrace);
-  if (!features.length) {
-    console.log('No use counters were incremented??');
-    return;
-  }
-
-  console.log('The following features were encountered:');
-  for (const feature of features) {
-    console.log('  - ', feature);
-  }
+  return getFeaturesFromTrace(encodedTrace);
 }
-
-const url = process.argv[2];
-await captureTrace(url);
-
-process.exit(); // Whatever.
