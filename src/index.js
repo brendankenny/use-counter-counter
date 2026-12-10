@@ -4,9 +4,9 @@ import {chromium} from 'playwright';
 import {getFeaturesFromTrace} from './parse-trace.js';
 
 async function captureTrace(url) {
-  const browser = await chromium.launch({headless: false});
   let encodedTrace;
-  try {
+  {
+    await using browser = await chromium.launch({headless: false});
     const page = await browser.newPage({viewport: {width: 800, height: 600}});
 
     await browser.startTracing(page, {
@@ -26,8 +26,6 @@ async function captureTrace(url) {
     await once(process.stdin, 'data');
 
     encodedTrace = await browser.stopTracing();
-  } finally {
-    await browser.close();
   }
 
   const features = getFeaturesFromTrace(encodedTrace);
